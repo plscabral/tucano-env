@@ -100,7 +100,7 @@ const en: Dict = {
   // Settings — updates
   "set.updates.title": "Updates",
   "set.currentVersion": "Current version",
-  "set.checkUpdates": "View releases on GitHub",
+  "set.checkUpdates": "Check for updates",
   "set.updates.hint": "Releases are published on GitHub. Check there for new versions.",
   "set.updateStatus": "Status",
   "set.upToDate": "You're up to date",
@@ -207,7 +207,7 @@ const pt: Dict = {
   // Settings — updates
   "set.updates.title": "Atualizações",
   "set.currentVersion": "Versão atual",
-  "set.checkUpdates": "Ver releases no GitHub",
+  "set.checkUpdates": "Procurar atualizações",
   "set.updates.hint": "As versões são publicadas no GitHub. Verifique lá por novidades.",
   "set.updateStatus": "Status",
   "set.upToDate": "Você está atualizado",
@@ -315,7 +315,7 @@ const es: Dict = {
   // Settings — updates
   "set.updates.title": "Actualizaciones",
   "set.currentVersion": "Versión actual",
-  "set.checkUpdates": "Ver releases en GitHub",
+  "set.checkUpdates": "Buscar actualizaciones",
   "set.updates.hint": "Las versiones se publican en GitHub. Búscalas allí.",
   "set.updateStatus": "Estado",
   "set.upToDate": "Estás al día",

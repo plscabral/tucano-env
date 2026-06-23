@@ -314,48 +314,20 @@ function AboutTab() {
 
   return (
     <Section icon={<RefreshCw size={14} />} title={t("set.about")}>
-      {/* Updates */}
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="opacity-70">{t("set.currentVersion")}</span>
         <span className="mono">{version || "—"}</span>
       </div>
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="opacity-70">{t("set.updateStatus")}</span>
-        <span className="flex items-center gap-1.5 text-tucano-400">
-          <Check size={13} /> {t("set.upToDate")}
-        </span>
+        <span className="mono opacity-90">{t("set.upToDate")}</span>
       </div>
       <button
         onClick={() => void ipc.openExternal(RELEASES)}
-        className="flex h-8 items-center gap-1.5 self-start rounded-lg bg-muted px-3 text-xs transition hover:bg-accent"
+        className="mt-1 flex h-9 items-center self-start rounded-lg bg-muted px-4 text-sm transition hover:bg-accent"
       >
-        <RefreshCw size={13} /> {t("set.checkUpdates")}
+        {t("set.checkUpdates")}
       </button>
-
-      {/* About */}
-      <div className="mt-2 flex items-center gap-3 border-t border-border/60 pt-4">
-        <LogoMark className="h-11 w-11" />
-        <div>
-          <div className="text-lg font-bold tracking-tight">
-            Tucano <span className="font-accent font-medium text-tucano-400">Env</span>
-          </div>
-          <div className="mono text-[11px] opacity-60">v{version || "—"}</div>
-        </div>
-      </div>
-      <p className="max-w-md text-xs leading-relaxed opacity-70">{t("set.about.desc")}</p>
-      <div className="flex flex-col gap-2 pt-1 text-sm">
-        <div className="flex items-center justify-between gap-3">
-          <span className="opacity-70">{t("set.license")}</span>
-          <span className="mono">MIT</span>
-        </div>
-        <button
-          onClick={() => void ipc.openExternal(REPO)}
-          className="flex items-center justify-between gap-3 text-left transition hover:text-tucano-400"
-        >
-          <span className="opacity-70">{t("set.repo")}</span>
-          <span className="mono truncate text-[11px]">github.com/plscabral/tucano-env</span>
-        </button>
-      </div>
     </Section>
   );
 }
