@@ -1,0 +1,7 @@
+verifyDepsBeforeRun: false
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+onlyBuiltDependencies:
+  - esbuild
+  - '@swc/core'
