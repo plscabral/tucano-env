@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { ipc } from "@/lib/ipc";
 import { useImporter } from "@/stores/importer";
 import { uid, useVault } from "@/stores/vault";
+import { useT } from "@/lib/i18n";
 import type { Environment, Project, Target, TargetKind, Var } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +40,7 @@ function mergeVars(acc: Var[], incoming: Var[]): Var[] {
 }
 
 export function ImportDialog() {
+  const t = useT();
   const { open, busy, folder, sources } = useImporter();
   const close = useImporter((s) => s.close);
   const addFullProject = useVault((s) => s.addFullProject);
@@ -100,31 +102,29 @@ export function ImportDialog() {
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Import from folder</DialogTitle>
+          <DialogTitle>{t("imp.title")}</DialogTitle>
           <DialogDescription className="mono truncate text-[11px]">{folder}</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-3 py-2">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              Project name
+              {t("imp.projectName")}
             </label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="my-service" />
           </div>
 
           <div>
             <div className="mb-1.5 text-xs font-medium text-muted-foreground">
-              Detected sources {sources.length > 0 && `(${sources.length})`}
+              {t("imp.detected")} {sources.length > 0 && `(${sources.length})`}
             </div>
             {busy ? (
               <div className="flex items-center gap-2 rounded-lg border border-border px-3 py-6 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Scanning…
+                <Loader2 className="h-4 w-4 animate-spin" /> {t("start.scanning")}
               </div>
             ) : sources.length === 0 ? (
               <div className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
-                No <span className="mono">.env</span>, <span className="mono">.envrc</span> or{" "}
-                <span className="mono">.csproj</span> files found. You can still create the project and
-                bind targets later.
+                {t("imp.empty")}
               </div>
             ) : (
               <div className="flex max-h-56 flex-col gap-1 overflow-auto scroll-thin">
@@ -168,17 +168,17 @@ export function ImportDialog() {
           {sources.length > 0 && (
             <label className="flex cursor-pointer select-none items-center gap-2 text-xs text-muted-foreground">
               <input type="checkbox" checked={pull} onChange={(e) => setPull(e.target.checked)} />
-              Pull current values from the selected files into the vault
+              {t("imp.pull")}
             </label>
           )}
         </div>
 
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={close}>
-            Cancel
+            {t("imp.cancel")}
           </Button>
           <Button size="sm" disabled={!name.trim() || working} onClick={create}>
-            {working ? "Creating…" : "Create project"}
+            {working ? t("start.scanning") : t("imp.create")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -20,10 +20,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useVault } from "@/stores/vault";
 import { useImporter } from "@/stores/importer";
 import { askText } from "@/stores/prompt";
+import { useT } from "@/lib/i18n";
 import type { Project } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function Sidebar() {
+  const t = useT();
   const projects = useVault((s) => s.vault.projects);
   const selectedEnvId = useVault((s) => s.selectedEnvId);
   const select = useVault((s) => s.select);
@@ -39,7 +41,12 @@ export function Sidebar() {
     });
 
   const newProject = async () => {
-    const name = await askText({ title: "New project", label: "Project name", placeholder: "my-service", submitLabel: "Create" });
+    const name = await askText({
+      title: t("prompt.newProject.title"),
+      label: t("prompt.newProject.label"),
+      placeholder: "my-service",
+      submitLabel: t("prompt.create"),
+    });
     if (name) addProject(name);
   };
 
@@ -49,7 +56,7 @@ export function Sidebar() {
         <div className="flex items-center gap-1.5">
           <Layers className="h-3.5 w-3.5 text-tucano-400" />
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            Projects
+            {t("side.projects")}
           </span>
           {projects.length > 0 && (
             <span className="mono rounded-full bg-muted px-1.5 text-[10px] tabular-nums text-muted-foreground">
@@ -64,7 +71,7 @@ export function Sidebar() {
                 <FolderDown className="h-3.5 w-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Import from folder</TooltipContent>
+            <TooltipContent>{t("side.import")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -72,7 +79,7 @@ export function Sidebar() {
                 <Plus className="h-3.5 w-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>New project</TooltipContent>
+            <TooltipContent>{t("side.newProject")}</TooltipContent>
           </Tooltip>
         </div>
       </div>
@@ -82,11 +89,7 @@ export function Sidebar() {
           const isOpen = expanded.has(project.id);
           return (
             <div key={project.id} className="mb-0.5">
-              <ProjectRow
-                project={project}
-                open={isOpen}
-                onToggle={() => toggle(project.id)}
-              />
+              <ProjectRow project={project} open={isOpen} onToggle={() => toggle(project.id)} />
               {isOpen && (
                 <div className="ml-[15px] border-l border-border/50 pl-1.5">
                   {project.environments.map((env) => {
@@ -94,7 +97,8 @@ export function Sidebar() {
                     return (
                       <button
                         key={env.id}
-                        onClick={() => select(project.id, env.id)}
+                        onClick={() => (active ? select(null, null) : select(project.id, env.id))}
+                        title={active ? t("ws.selectEnv") : env.name}
                         className={cn(
                           "group flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[12.5px] transition",
                           active
@@ -128,14 +132,19 @@ export function Sidebar() {
 
         {projects.length === 0 && (
           <div className="px-3 py-8 text-center text-[11px] text-muted-foreground">
-            No projects yet
+            {t("side.newProject")}
           </div>
         )}
       </div>
 
       <div className="border-t border-border p-2">
-        <Button variant="outline" size="sm" className="h-8 w-full gap-1.5 text-xs" onClick={newProject}>
-          <Plus className="h-3.5 w-3.5" /> New project
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 w-full gap-1.5 text-xs"
+          onClick={newProject}
+        >
+          <Plus className="h-3.5 w-3.5" /> {t("side.newProject")}
         </Button>
       </div>
     </aside>
@@ -151,6 +160,7 @@ function ProjectRow({
   open: boolean;
   onToggle: () => void;
 }) {
+  const t = useT();
   const select = useVault((s) => s.select);
   const addEnvironment = useVault((s) => s.addEnvironment);
   const removeProject = useVault((s) => s.removeProject);
@@ -158,11 +168,20 @@ function ProjectRow({
   const openFor = useImporter((s) => s.openFor);
 
   const newEnv = async () => {
-    const name = await askText({ title: "New environment", label: "Environment name", placeholder: "staging", submitLabel: "Create" });
+    const name = await askText({
+      title: t("prompt.newEnv.title"),
+      label: t("prompt.newEnv.label"),
+      placeholder: "staging",
+      submitLabel: t("prompt.create"),
+    });
     if (name) addEnvironment(project.id, name);
   };
   const rename = async () => {
-    const name = await askText({ title: "Rename project", initial: project.name, submitLabel: "Rename" });
+    const name = await askText({
+      title: t("side.rename"),
+      initial: project.name,
+      submitLabel: t("prompt.rename"),
+    });
     if (name) renameProject(project.id, name);
   };
 
@@ -180,7 +199,9 @@ function ProjectRow({
         )}
       />
       <span className="flex-1 truncate font-semibold">{project.name}</span>
-      <span className="mono text-[10px] text-muted-foreground/70">{project.environments.length}</span>
+      <span className="mono text-[10px] text-muted-foreground/70">
+        {project.environments.length}
+      </span>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -195,27 +216,27 @@ function ProjectRow({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52" onClick={(e) => e.stopPropagation()}>
           <DropdownMenuItem onClick={() => setTimeout(newEnv, 0)}>
-            <Plus className="mr-2 h-3.5 w-3.5" /> New environment
+            <Plus className="mr-2 h-3.5 w-3.5" /> {t("side.newEnv")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setTimeout(rename, 0)}>
-            <Pencil className="mr-2 h-3.5 w-3.5" /> Rename project
+            <Pencil className="mr-2 h-3.5 w-3.5" /> {t("side.rename")}
           </DropdownMenuItem>
           {project.path && (
             <DropdownMenuItem onClick={() => project.path && openFor(project.path)}>
-              <FolderDown className="mr-2 h-3.5 w-3.5" /> Detect sources…
+              <FolderDown className="mr-2 h-3.5 w-3.5" /> {t("side.import")}
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="text-destructive"
             onClick={() => {
-              if (confirm(`Delete project "${project.name}" and all its environments?`)) {
+              if (confirm(`${t("side.delete")} "${project.name}"?`)) {
                 removeProject(project.id);
                 select(null, null);
               }
             }}
           >
-            <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete project
+            <Trash2 className="mr-2 h-3.5 w-3.5" /> {t("side.delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -47,6 +47,15 @@ export type DetectedSource = {
   varCount: number;
 };
 
+/** UI language code. */
+export type Language = "en" | "pt" | "es";
+
+/** Persisted app preferences (separate from the vault). */
+export type AppSettings = {
+  language: Language;
+  reopenLast: boolean;
+};
+
 /** An MCP client whose config we can register the embedded server into. */
 export type McpClientId = "claudeDesktop" | "claudeCode" | "codex" | "opencode";
 

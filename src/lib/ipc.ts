@@ -1,5 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { DetectedSource, McpClientId, McpClientStatus, Target, Var, Vault } from "./types";
+import type {
+  AppSettings,
+  DetectedSource,
+  McpClientId,
+  McpClientStatus,
+  Target,
+  Var,
+  Vault,
+} from "./types";
 
 /** Centralized Tauri command wrapper — one method per backend #[tauri::command]. */
 export const ipc = {
@@ -38,4 +46,16 @@ export const ipc = {
 
   /** Remove the embedded MCP server from a client's config. */
   mcpUninstall: (client: McpClientId) => invoke<void>("mcp_uninstall", { client }),
+
+  /** Load persisted app settings. */
+  getSettings: () => invoke<AppSettings>("get_settings"),
+
+  /** Persist app settings. */
+  setSettings: (settings: AppSettings) => invoke<void>("set_settings", { settings }),
+
+  /** The running app version. */
+  appVersion: () => invoke<string>("app_version"),
+
+  /** Open a URL in the default browser. */
+  openExternal: (url: string) => invoke<void>("open_external", { url }),
 };

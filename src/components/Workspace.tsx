@@ -30,6 +30,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { ipc } from "@/lib/ipc";
 import { inferKind, useSelection, useVault } from "@/stores/vault";
 import { useImporter } from "@/stores/importer";
+import { askText } from "@/stores/prompt";
+import { useT } from "@/lib/i18n";
 import type { DetectedSource, Environment, Project, Target, TargetKind, Var } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +60,7 @@ export function Workspace() {
 }
 
 function EnvEditor({ project, env }: { project: Project; env: Environment }) {
+  const t = useT();
   const setVars = useVault((s) => s.setVars);
   const [rows, setRows] = useState<Row[]>(() => toRows(env.vars));
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
@@ -86,11 +89,11 @@ function EnvEditor({ project, env }: { project: Project; env: Environment }) {
     <div className="flex h-full w-full min-w-0 flex-col bg-background tcn-grid">
       <EnvHeader project={project} env={env} onAdd={addRow} />
 
-      <div className="flex min-h-0 flex-1 flex-col">
-        {/* Variables */}
-        <div className="flex-1 overflow-auto px-5 py-4 scroll-thin">
-          <div className="mx-auto flex max-w-3xl flex-col gap-2">
-            <SectionLabel icon={<KeyRound className="h-3.5 w-3.5" />} text="Variables" count={rowsToVars(rows).length} />
+      <div className="min-h-0 flex-1 overflow-auto scroll-thin">
+        <div className="mx-auto flex max-w-3xl flex-col gap-7 px-5 py-5">
+          {/* Variables */}
+          <div className="flex flex-col gap-2">
+            <SectionLabel icon={<KeyRound className="h-3.5 w-3.5" />} text={t("ws.variables")} count={rowsToVars(rows).length} />
 
             {rows.length === 0 && (
               <button
@@ -98,7 +101,7 @@ function EnvEditor({ project, env }: { project: Project; env: Environment }) {
                 className="mt-2 flex flex-col items-center gap-3 rounded-xl border border-dashed border-border py-12 text-center transition hover:border-tucano-400/50"
               >
                 <KeyRound className="h-7 w-7 text-muted-foreground/50" />
-                <span className="text-sm text-muted-foreground">No variables yet — click to add one</span>
+                <span className="text-sm text-muted-foreground">{t("ws.noVars")}</span>
               </button>
             )}
 
@@ -129,14 +132,14 @@ function EnvEditor({ project, env }: { project: Project; env: Environment }) {
                       className="mono h-full min-w-0 flex-1 bg-transparent px-1.5 text-[12.5px] outline-none placeholder:text-muted-foreground/50"
                     />
                     <IconBtn
-                      label={r.secret ? "Secret (masked)" : "Plain value"}
+                      label={r.secret ? t("ws.secret") : t("ws.plain")}
                       onClick={() => update(r.id, { secret: !r.secret })}
                     >
                       {r.secret ? <Lock className="h-3.5 w-3.5 text-tucano-400" /> : <Unlock className="h-3.5 w-3.5" />}
                     </IconBtn>
                     {r.secret && (
                       <IconBtn
-                        label={masked ? "Reveal" : "Hide"}
+                        label={masked ? t("ws.reveal") : t("ws.secret")}
                         onClick={() =>
                           setRevealed((s) => {
                             const n = new Set(s);
@@ -150,7 +153,7 @@ function EnvEditor({ project, env }: { project: Project; env: Environment }) {
                     )}
                     <CopyBtn value={r.value} />
                   </div>
-                  <IconBtn label="Delete" danger onClick={() => remove(r.id)}>
+                  <IconBtn label={t("side.delete")} danger onClick={() => remove(r.id)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </IconBtn>
                 </div>
@@ -162,14 +165,14 @@ function EnvEditor({ project, env }: { project: Project; env: Environment }) {
                 onClick={addRow}
                 className="mt-1 flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-border py-2.5 text-xs font-medium text-muted-foreground transition hover:border-tucano-400/50 hover:text-foreground"
               >
-                <Plus className="h-3.5 w-3.5" /> Add variable
+                <Plus className="h-3.5 w-3.5" /> {t("ws.addVariable")}
               </button>
             )}
           </div>
-        </div>
 
-        {/* Targets */}
-        <TargetsPanel project={project} env={env} />
+          {/* Targets */}
+          <TargetsPanel project={project} env={env} />
+        </div>
       </div>
     </div>
   );
@@ -178,8 +181,10 @@ function EnvEditor({ project, env }: { project: Project; env: Environment }) {
 // ── Header ────────────────────────────────────────────────────────────────────
 
 function EnvHeader({ project, env, onAdd }: { project: Project; env: Environment; onAdd: () => void }) {
+  const t = useT();
   const renameEnvironment = useVault((s) => s.renameEnvironment);
   const removeEnvironment = useVault((s) => s.removeEnvironment);
+  const select = useVault((s) => s.select);
   const [name, setName] = useState(env.name);
   const [copied, setCopied] = useState(false);
   useEffect(() => setName(env.name), [env.name]);
@@ -202,29 +207,43 @@ function EnvHeader({ project, env, onAdd }: { project: Project; env: Environment
   };
 
   return (
-    <div className="flex items-center gap-3 border-b border-border bg-background/80 px-5 py-3 backdrop-blur">
+    <div className="flex items-center gap-3 border-b border-border bg-background/80 px-5 py-3.5 backdrop-blur">
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        {/* Project eyebrow — click to leave the environment. */}
+        <button
+          onClick={() => select(null, null)}
+          title={t("ws.selectEnv")}
+          className="block max-w-full truncate text-[11px] font-medium uppercase tracking-wide text-muted-foreground transition hover:text-tucano-400"
+        >
           {project.name}
-        </div>
+        </button>
+        {/* Environment name — an inline-editable page title. */}
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           onBlur={commitName}
           onKeyDown={(e) => {
             if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-            if (e.key === "Escape") setName(env.name);
+            if (e.key === "Escape") {
+              setName(env.name);
+              (e.target as HTMLInputElement).blur();
+            }
           }}
-          className="-ml-1 w-full max-w-[24ch] truncate rounded px-1 text-[16px] font-bold tracking-tight outline-none focus:bg-accent/60 focus:ring-1 focus:ring-tucano-400/40"
+          spellCheck={false}
+          className="-ml-1.5 mt-0.5 w-full max-w-[26ch] truncate rounded-md border border-transparent bg-transparent px-1.5 py-0.5 text-[19px] font-extrabold tracking-tight outline-none transition appearance-none hover:border-border/70 focus:border-tucano-400/50 focus:bg-accent/50"
         />
       </div>
 
       <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" onClick={copyDotenv}>
-        {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
-        {copied ? "Copied" : "Copy as .env"}
+        {copied ? (
+          <Check className="h-3.5 w-3.5 text-tucano-400" />
+        ) : (
+          <ClipboardCopy className="h-3.5 w-3.5" />
+        )}
+        {copied ? t("ws.copied") : t("ws.copyDotenv")}
       </Button>
       <Button size="sm" className="h-8 gap-1.5 text-xs" onClick={onAdd}>
-        <Plus className="h-3.5 w-3.5" /> Add
+        <Plus className="h-3.5 w-3.5" /> {t("ws.add")}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -236,10 +255,12 @@ function EnvHeader({ project, env, onAdd }: { project: Project; env: Environment
           <DropdownMenuItem
             className="text-destructive"
             onClick={() => {
-              if (confirm(`Delete environment "${env.name}"?`)) removeEnvironment(project.id, env.id);
+              if (confirm(`${t("ws.deleteEnv")} "${env.name}"?`)) {
+                removeEnvironment(project.id, env.id);
+              }
             }}
           >
-            <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete environment
+            <Trash2 className="mr-2 h-3.5 w-3.5" /> {t("ws.deleteEnv")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -260,6 +281,7 @@ function compareDrift(vars: Var[], pulled: Var[]): Drift {
 }
 
 function TargetsPanel({ project, env }: { project: Project; env: Environment }) {
+  const t = useT();
   const addTarget = useVault((s) => s.addTarget);
   const removeTarget = useVault((s) => s.removeTarget);
   const setVars = useVault((s) => s.setVars);
@@ -336,30 +358,29 @@ function TargetsPanel({ project, env }: { project: Project; env: Environment }) 
   const quickBind = detected.filter((d) => !bound.has(d.path));
 
   return (
-    <div className="border-t border-border bg-card/40">
-      <div className="mx-auto max-w-3xl px-5 py-3">
-        <div className="mb-2 flex items-center justify-between">
-          <SectionLabel icon={<Link2 className="h-3.5 w-3.5" />} text="Targets" count={env.targets.length} />
+    <div className="flex flex-col border-t border-border/60 pt-5">
+      <div className="mb-2 flex items-center justify-between">
+        <SectionLabel icon={<Link2 className="h-3.5 w-3.5" />} text={t("ws.targets")} count={env.targets.length} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="h-7 gap-1.5 text-xs">
-                <Plus className="h-3.5 w-3.5" /> Bind target
+                <Plus className="h-3.5 w-3.5" /> {t("ws.bindTarget")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">
               <DropdownMenuItem onClick={() => setTimeout(bindFile, 0)}>
-                <FolderSearch className="mr-2 h-3.5 w-3.5" /> Choose a file…
+                <FolderSearch className="mr-2 h-3.5 w-3.5" /> {t("ws.chooseFile")}
               </DropdownMenuItem>
               {project.path && (
                 <DropdownMenuItem onClick={() => project.path && openImport(project.path)}>
-                  <FileCog className="mr-2 h-3.5 w-3.5" /> Scan project folder…
+                  <FileCog className="mr-2 h-3.5 w-3.5" /> {t("ws.scanFolder")}
                 </DropdownMenuItem>
               )}
               {quickBind.length > 0 && (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                    Detected
+                    {t("ws.detected")}
                   </DropdownMenuLabel>
                   {quickBind.map((d) => (
                     <DropdownMenuItem
@@ -383,30 +404,28 @@ function TargetsPanel({ project, env }: { project: Project; env: Environment }) 
 
         {env.targets.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border px-3 py-5 text-center text-xs text-muted-foreground">
-            No targets bound. Bind a <span className="mono">.env</span>,{" "}
-            <span className="mono">.csproj</span> (user-secrets) or <span className="mono">.envrc</span> to
-            sync this environment out.
+            {t("ws.noTargets")}
           </div>
         ) : (
           <div className="flex flex-col gap-1.5 pb-1">
-            {env.targets.map((t) => {
-              const Icon = KIND_ICON[t.kind];
-              const st = drift[t.id] ?? "unknown";
+            {env.targets.map((target) => {
+              const Icon = KIND_ICON[target.kind];
+              const st = drift[target.id] ?? "unknown";
               return (
                 <div
-                  key={t.id}
+                  key={target.id}
                   className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2"
                 >
                   <Icon className="h-4 w-4 shrink-0 text-tucano-400" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-[13px] font-medium">
-                      <span className="truncate">{t.label ?? t.path.split(/[/\\]/).pop()}</span>
+                      <span className="truncate">{target.label ?? target.path.split(/[/\\]/).pop()}</span>
                       <DriftBadge state={st} />
                     </div>
-                    <div className="mono truncate text-[10px] text-muted-foreground">{t.path}</div>
+                    <div className="mono truncate text-[10px] text-muted-foreground">{target.path}</div>
                   </div>
                   <span className="mono hidden shrink-0 rounded bg-muted px-1.5 py-px text-[10px] text-muted-foreground sm:inline-block">
-                    {KIND_LABEL[t.kind]}
+                    {KIND_LABEL[target.kind]}
                   </span>
                   <div className="flex shrink-0 items-center gap-0.5">
                     <Tooltip>
@@ -415,13 +434,13 @@ function TargetsPanel({ project, env }: { project: Project; env: Environment }) 
                           variant="ghost"
                           size="sm"
                           className="h-7 gap-1 px-2 text-[11px]"
-                          disabled={busy === t.id}
-                          onClick={() => sync(t)}
+                          disabled={busy === target.id}
+                          onClick={() => sync(target)}
                         >
-                          <RefreshCw className={cn("h-3 w-3", busy === t.id && "animate-spin")} /> Sync →
+                          <RefreshCw className={cn("h-3 w-3", busy === target.id && "animate-spin")} /> {t("ws.sync")}
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>Write vault values to the file</TooltipContent>
+                      <TooltipContent>{t("ws.sync")}</TooltipContent>
                     </Tooltip>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -429,18 +448,18 @@ function TargetsPanel({ project, env }: { project: Project; env: Environment }) 
                           variant="ghost"
                           size="sm"
                           className="h-7 gap-1 px-2 text-[11px]"
-                          disabled={busy === t.id}
-                          onClick={() => pull(t)}
+                          disabled={busy === target.id}
+                          onClick={() => pull(target)}
                         >
-                          ← Pull
+                          {t("ws.pull")}
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>Read values from the file into the vault</TooltipContent>
+                      <TooltipContent>{t("ws.pull")}</TooltipContent>
                     </Tooltip>
-                    <IconBtn label="Reveal" onClick={() => ipc.revealInFinder(t.path)}>
+                    <IconBtn label={t("ws.reveal")} onClick={() => ipc.revealInFinder(target.path)}>
                       <FolderSearch className="h-3.5 w-3.5" />
                     </IconBtn>
-                    <IconBtn label="Unbind" danger onClick={() => removeTarget(project.id, env.id, t.id)}>
+                    <IconBtn label={t("ws.unbind")} danger onClick={() => removeTarget(project.id, env.id, target.id)}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </IconBtn>
                   </div>
@@ -449,32 +468,34 @@ function TargetsPanel({ project, env }: { project: Project; env: Environment }) 
             })}
           </div>
         )}
-      </div>
     </div>
   );
 }
 
 function DriftBadge({ state }: { state: Drift }) {
+  const t = useT();
   if (state === "insync")
     return (
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span className="h-1.5 w-1.5 rounded-full bg-tucano-400" />
         </TooltipTrigger>
-        <TooltipContent>In sync</TooltipContent>
+        <TooltipContent>{t("ws.inSync")}</TooltipContent>
       </Tooltip>
     );
   if (state === "drift")
     return (
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className="text-[9px] font-semibold uppercase tracking-wide text-amber-500">out of sync</span>
+          <span className="text-[9px] font-semibold uppercase tracking-wide text-amber-500">
+            {t("ws.outOfSync")}
+          </span>
         </TooltipTrigger>
-        <TooltipContent>File differs from the vault</TooltipContent>
+        <TooltipContent>{t("ws.outOfSync")}</TooltipContent>
       </Tooltip>
     );
   if (state === "error")
-    return <span className="text-[9px] uppercase tracking-wide text-destructive">missing</span>;
+    return <span className="text-[9px] uppercase tracking-wide text-destructive">{t("ws.missing")}</span>;
   return null;
 }
 
@@ -520,10 +541,11 @@ function IconBtn({
 }
 
 function CopyBtn({ value }: { value: string }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   return (
     <IconBtn
-      label={copied ? "Copied" : "Copy"}
+      label={copied ? t("ws.copied") : "Copy"}
       onClick={() =>
         navigator.clipboard.writeText(value).then(() => {
           setCopied(true);
@@ -531,15 +553,44 @@ function CopyBtn({ value }: { value: string }) {
         })
       }
     >
-      {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied ? <Check className="h-3.5 w-3.5 text-tucano-400" /> : <Copy className="h-3.5 w-3.5" />}
     </IconBtn>
   );
 }
 
 function EmptyWorkspace() {
+  const t = useT();
+  const addProject = useVault((s) => s.addProject);
+  const importStart = useImporter((s) => s.start);
+
+  const newProject = async () => {
+    const name = await askText({
+      title: t("prompt.newProject.title"),
+      label: t("prompt.newProject.label"),
+      placeholder: "my-service",
+      submitLabel: t("prompt.create"),
+    });
+    if (name) addProject(name);
+  };
+
   return (
-    <div className="flex h-full w-full items-center justify-center bg-background tcn-grid text-sm text-muted-foreground">
-      Select an environment from the sidebar.
+    <div className="relative flex h-full w-full flex-col items-center justify-center bg-background tcn-grid px-6 text-center">
+      <div className="tcn-glow-radial pointer-events-none absolute inset-x-0 top-0 h-56" />
+      <div className="relative flex max-w-sm flex-col items-center">
+        <div className="relative mb-4 grid place-items-center">
+          <div className="tcn-aura absolute h-16 w-16" />
+          <KeyRound className="relative h-9 w-9 text-tucano-400/80" />
+        </div>
+        <p className="text-sm text-muted-foreground">{t("ws.selectEnv")}</p>
+        <div className="mt-5 flex items-center gap-2">
+          <Button size="sm" className="gap-1.5" onClick={newProject}>
+            <Plus className="h-3.5 w-3.5" /> {t("start.newProject")}
+          </Button>
+          <Button size="sm" variant="outline" className="gap-1.5" onClick={importStart}>
+            <FolderSearch className="h-3.5 w-3.5" /> {t("start.import")}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

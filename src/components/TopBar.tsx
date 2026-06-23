@@ -1,18 +1,20 @@
-import { FolderDown, Monitor, Moon, Plug, Sun } from "lucide-react";
+import { FolderDown, Monitor, Moon, Settings as SettingsIcon, Sun } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { LogoMark } from "@/components/Logo";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTheme, toggleTheme } from "@/stores/theme";
 import { useImporter } from "@/stores/importer";
-import { useMcp } from "@/stores/mcp";
+import { useSettings } from "@/stores/settings";
+import { useT } from "@/lib/i18n";
 
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
 export function TopBar() {
+  const t = useT();
   const mode = useTheme((s) => s.mode);
   const importBusy = useImporter((s) => s.busy);
   const importStart = useImporter((s) => s.start);
-  const openMcp = useMcp((s) => s.setOpen);
+  const openSettings = useSettings((s) => s.setOpen);
 
   const ThemeIcon = mode === "dark" ? Moon : mode === "light" ? Sun : Monitor;
 
@@ -52,25 +54,10 @@ export function TopBar() {
         className="tcn-accent tcn-accent-glow flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition disabled:opacity-60"
       >
         <FolderDown size={15} />
-        Import from folder
+        {t("top.import")}
       </button>
 
-      {/* Connect an LLM via the built-in MCP server. */}
-      <div className="flex shrink-0 items-center gap-0.5 rounded-xl bg-ink-50/50 p-0.5 ring-1 ring-inset ring-ink-100 dark:bg-white/[0.02] dark:ring-white/[0.07]">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              onClick={() => openMcp(true)}
-              className="grid h-8 w-8 place-items-center rounded-lg opacity-75 transition hover:bg-ink-100/70 hover:opacity-100 dark:hover:bg-white/[0.06]"
-            >
-              <Plug size={15} />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent>Connect to your AI (MCP)</TooltipContent>
-        </Tooltip>
-      </div>
-
-      {/* Theme toggle. */}
+      {/* Theme + Settings — one segmented pill. */}
       <div className="flex shrink-0 items-center gap-0.5 rounded-xl bg-ink-50/50 p-0.5 ring-1 ring-inset ring-ink-100 dark:bg-white/[0.02] dark:ring-white/[0.07]">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -82,6 +69,17 @@ export function TopBar() {
             </button>
           </TooltipTrigger>
           <TooltipContent className="capitalize">{mode}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              onClick={() => openSettings(true)}
+              className="grid h-8 w-8 place-items-center rounded-lg opacity-75 transition hover:bg-ink-100/70 hover:opacity-100 dark:hover:bg-white/[0.06]"
+            >
+              <SettingsIcon size={15} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>{t("top.settings")}</TooltipContent>
         </Tooltip>
       </div>
     </header>

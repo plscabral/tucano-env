@@ -13,8 +13,8 @@
     --card-foreground: 224 48% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 48% 10%;
-    --primary: 190 72% 32%;
-    --primary-foreground: 190 60% 98%;
+    --primary: 157 80% 35%;
+    --primary-foreground: 157 60% 98%;
     --secondary: 45 12% 92%;
     --secondary-foreground: 224 38% 16%;
     --muted: 45 12% 93%;
@@ -25,7 +25,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 40 13% 87%;
     --input: 40 13% 87%;
-    --ring: 190 72% 36%;
+    --ring: 157 78% 38%;
     --radius: 0.75rem;
 
     /* Chrome (sidebar/top/status) is white; content/grid uses the warm paper
@@ -43,8 +43,8 @@
     --card-foreground: 0 0% 96%;
     --popover: 228 14% 7%;
     --popover-foreground: 0 0% 96%;
-    --primary: 190 68% 48%;
-    --primary-foreground: 200 60% 8%;
+    --primary: 157 64% 44%;
+    --primary-foreground: 157 60% 8%;
     --secondary: 240 5% 12%;
     --secondary-foreground: 0 0% 92%;
     --muted: 240 5% 11%;
@@ -55,7 +55,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 240 5% 14%;
     --input: 240 5% 14%;
-    --ring: 190 66% 52%;
+    --ring: 157 60% 46%;
 
     /* Single flat brand tone — dark. surface == canvas (#0F1014). */
     --tcn-canvas: #0F1014;
@@ -67,13 +67,28 @@
   * {
     border-color: hsl(var(--border));
   }
+
+  /* Form controls in the macOS WKWebView default to an opaque WHITE field when
+     no background is set — which reads as a stray white box on the dark UI.
+     Force them transparent so they inherit the surrounding surface; components
+     opt into an explicit background where they want one. */
+  input,
+  textarea,
+  select {
+    background-color: transparent;
+  }
+  input:-webkit-autofill,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: hsl(var(--foreground));
+    transition: background-color 9999s ease-in-out 0s;
+  }
 }
 
 :root {
   --ink: #080D1B;
-  /* Brand accent — teal-cyan, oklch(0.62 0.115 205). */
-  --tucano: oklch(0.62 0.115 205);
-  --tucano-rgb: 26, 150, 173; /* sRGB fallback for rgba() shadows/selection */
+  /* Brand accent — emerald green, the app icon's #11A06B (oklch 0.625 0.135 158). */
+  --tucano: oklch(0.625 0.135 158);
+  --tucano-rgb: 17, 160, 107; /* sRGB fallback for rgba() shadows/selection */
 }
 
 html, body, #root {
@@ -137,7 +152,7 @@ html.dark .tcn-grid {
 /* ── Brand gradient system (Tucano DB teal) ────────────────────────────── */
 /* Filled accent — primary CTAs. Diagonal teal with a top sheen. */
 .tcn-accent {
-  background-image: linear-gradient(135deg, oklch(0.7 0.11 205) 0%, oklch(0.62 0.115 205) 45%, oklch(0.55 0.11 205) 100%);
+  background-image: linear-gradient(135deg, oklch(0.7 0.11 158) 0%, oklch(0.62 0.115 158) 45%, oklch(0.55 0.11 158) 100%);
   color: #fff;
 }
 .tcn-accent-glow {
@@ -164,7 +179,7 @@ html.dark .tcn-grid {
 
 /* Neon primary — the hero CTA. Vivid teal with a layered outer glow. */
 .tcn-neon {
-  background-image: linear-gradient(135deg, oklch(0.74 0.11 205) 0%, oklch(0.62 0.115 205) 52%, oklch(0.54 0.11 205) 100%);
+  background-image: linear-gradient(135deg, oklch(0.74 0.11 158) 0%, oklch(0.62 0.115 158) 52%, oklch(0.54 0.11 158) 100%);
   color: #fff;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),

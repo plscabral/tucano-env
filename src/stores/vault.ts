@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { useShallow } from "zustand/shallow";
 import { ipc } from "@/lib/ipc";
 import type { Environment, Project, Target, Var, Vault } from "@/lib/types";
 
@@ -176,13 +177,20 @@ export const useVault = create<VaultState>((set, get) => {
   };
 });
 
-/** The currently selected project + environment objects. */
+/**
+ * The currently selected project + environment objects.
+ * `useShallow` is required: the selector builds a fresh `{ project, env }`
+ * object each render, so without shallow equality zustand would re-render
+ * forever (blank screen).
+ */
 export function useSelection(): { project: Project | null; env: Environment | null } {
-  return useVault((s) => {
-    const project = s.vault.projects.find((p) => p.id === s.selectedProjectId) ?? null;
-    const env = project?.environments.find((e) => e.id === s.selectedEnvId) ?? null;
-    return { project, env };
-  });
+  return useVault(
+    useShallow((s) => {
+      const project = s.vault.projects.find((p) => p.id === s.selectedProjectId) ?? null;
+      const env = project?.environments.find((e) => e.id === s.selectedEnvId) ?? null;
+      return { project, env };
+    }),
+  );
 }
 
 /** Infer a target kind from a file path/name. */

@@ -1,10 +1,12 @@
 import { Boxes, Check, KeyRound, Layers, Loader2, Plug } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useVault, useSelection } from "@/stores/vault";
+import { useT } from "@/lib/i18n";
 
 const Divider = () => <span className="h-3.5 w-px bg-foreground/10 dark:bg-white/10" />;
 
 export function StatusBar() {
+  const t = useT();
   const projects = useVault((s) => s.vault.projects);
   const saving = useVault((s) => s.saving);
   const savedAt = useVault((s) => s.savedAt);
@@ -20,7 +22,7 @@ export function StatusBar() {
     >
       <span className="absolute left-1/2 flex -translate-x-1/2 select-none items-center gap-1.5 text-[11px] opacity-40">
         <span className="h-1 w-1 rounded-full bg-tucano-400/70" />
-        env vault
+        {t("status.vault")}
       </span>
 
       <Tooltip>
@@ -30,7 +32,7 @@ export function StatusBar() {
             <span className="mono font-semibold tabular-nums text-tucano-300">{projectCount}</span>
           </span>
         </TooltipTrigger>
-        <TooltipContent side="top">Projects</TooltipContent>
+        <TooltipContent side="top">{t("status.projects")}</TooltipContent>
       </Tooltip>
 
       <Tooltip>
@@ -40,7 +42,7 @@ export function StatusBar() {
             <span className="mono tabular-nums">{envCount}</span>
           </span>
         </TooltipTrigger>
-        <TooltipContent side="top">Environments</TooltipContent>
+        <TooltipContent side="top">{t("status.environments")}</TooltipContent>
       </Tooltip>
 
       {env && (
@@ -48,12 +50,16 @@ export function StatusBar() {
           <Divider />
           <span className="flex items-center gap-1.5">
             <KeyRound size={12} className="opacity-55" />
-            <span className="mono tabular-nums">{env.vars.length} vars</span>
+            <span className="mono tabular-nums">
+              {env.vars.length} {t("status.vars")}
+            </span>
           </span>
           {env.targets.length > 0 && (
             <span className="flex items-center gap-1.5">
               <Plug size={12} className="opacity-55" />
-              <span className="mono tabular-nums">{env.targets.length} targets</span>
+              <span className="mono tabular-nums">
+                {env.targets.length} {t("status.targets")}
+              </span>
             </span>
           )}
         </>
@@ -63,11 +69,11 @@ export function StatusBar() {
 
       {saving ? (
         <span className="mono flex items-center gap-1.5 text-muted-foreground">
-          <Loader2 size={12} className="animate-spin" /> saving…
+          <Loader2 size={12} className="animate-spin" /> {t("status.saving")}
         </span>
       ) : savedAt ? (
         <span className="mono flex items-center gap-1.5 text-muted-foreground/80">
-          <Check size={12} className="text-tucano-300" /> saved
+          <Check size={12} className="text-tucano-300" /> {t("status.saved")}
         </span>
       ) : null}
     </footer>

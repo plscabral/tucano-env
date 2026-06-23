@@ -13,6 +13,7 @@
 mod mcp;
 mod mcp_install;
 mod providers;
+mod settings;
 mod vault;
 
 use std::path::PathBuf;
@@ -182,6 +183,39 @@ fn export_dotenv(vars: Vec<Var>) -> String {
     providers::dotenv::render(&vars)
 }
 
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+
+#[tauri::command]
+fn get_settings() -> settings::AppSettings {
+    settings::load()
+}
+
+#[tauri::command]
+fn set_settings(settings: settings::AppSettings) -> Result<(), String> {
+    settings::save(&settings)
+}
+
+#[tauri::command]
+fn app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}
+
+/// Open a URL in the user's default browser.
+#[tauri::command]
+fn open_external(url: String) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    let result = std::process::Command::new("open").arg(&url).status();
+    #[cfg(target_os = "windows")]
+    let result = std::process::Command::new("cmd")
+        .args(["/C", "start", "", &url])
+        .status();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let result = std::process::Command::new("xdg-open").arg(&url).status();
+    result.map(|_| ()).map_err(|e| format!("open failed: {e}"))
+}
+
 /// Reveal a file in the OS file manager.
 #[tauri::command]
 fn reveal_in_finder(path: String) -> Result<(), String> {
@@ -219,6 +253,10 @@ pub fn run() {
             sync_target,
             export_dotenv,
             reveal_in_finder,
+            get_settings,
+            set_settings,
+            app_version,
+            open_external,
             mcp_install::mcp_clients,
             mcp_install::mcp_install,
             mcp_install::mcp_uninstall,
